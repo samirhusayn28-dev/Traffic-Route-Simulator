@@ -18,6 +18,6 @@ class Graph{
     void closeRoad(int sourceID , int destinationID);
     void updateDistance(int sourceID , int destinationID , double newDistance);
     int getRoad() const;
-    Location* FindLocation();
+    Location* FindLocation(int id);
 };
 #endif

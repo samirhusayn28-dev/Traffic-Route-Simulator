@@ -8,7 +8,6 @@ void Graph::addLocation(int id , std::string&name){
     Location*newLocation = new Location(id , name);
     if (head==nullptr){
         head = newLocation;
-        return;
     }
     else{
         Location*temp = head;
@@ -20,8 +19,23 @@ void Graph::addLocation(int id , std::string&name){
     totalLocation++;
 }
 void Graph::displayGraph(){
+    if (head==nullptr){
+        std::cout << "Graph is empty"<<endl;
+    }
     Location*temp = head;
     while (temp!=nullptr){
-        cout << temp->getID() <<": "<<temp->getName()<<endl;
+        std::cout << temp->getID() <<": "<<temp->getName()<<std::endl;
+        temp = temp->next;
     }
+}
+Location*Graph::FindLocation(int id){
+    Location*temp = head;
+    while (temp!=nullptr){
+        if (temp->getID() == id){
+            std::cout << "Location found! Location's named: "<<temp->getName()<<std::endl;
+            return temp;
+        }
+        temp = temp->next;
+    }
+    return nullptr;
 }
