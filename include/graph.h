@@ -1,16 +1,23 @@
 #ifndef GRAPH_H
 #define GRAPH_H
-#include <vector>
-#include <string>
+
 #include "Location.h"
-#include <iostream>
-using namespace std;
 class Graph{
     private:
-    vector<Location>locations;
+    int totalLocation;
     public:
-    void addLocation(int id , string name);
+    Location*head;
+    Graph();
+    void addLocation(int id , std::string&name);
     void displayGraph();
-    void RemoveLocation(int id , string name);
+    void RemoveLocation(int id , std::string name);
+    void addRoad(int sourceID , int destinationID , double distance,
+    int Limit , bool isDirectional);
+    void RemoveRoad(int sourceID , int DestinationID);
+    void OpenRoad(int sourceID , int destinationID);
+    void closeRoad(int sourceID , int destinationID);
+    void updateDistance(int sourceID , int destinationID , double newDistance);
+    int getRoad() const;
+    Location* FindLocation();
 };
 #endif

@@ -1,11 +1,27 @@
 #include "graph.h"
-void Graph::addLocation(int id , string name){
-
+#include <iostream>
+Graph::Graph(){
+    totalLocation = 0;
+    head = nullptr;
 }
-
+void Graph::addLocation(int id , std::string&name){
+    Location*newLocation = new Location(id , name);
+    if (head==nullptr){
+        head = newLocation;
+        return;
+    }
+    else{
+        Location*temp = head;
+        while (temp->next!=nullptr){
+            temp = temp->next;
+        }
+        temp->next = newLocation;
+    }
+    totalLocation++;
+}
 void Graph::displayGraph(){
-
-}
-void Graph::RemoveLocation(int id , string name){
-
+    Location*temp = head;
+    while (temp!=nullptr){
+        cout << temp->getID() <<": "<<temp->getName()<<endl;
+    }
 }

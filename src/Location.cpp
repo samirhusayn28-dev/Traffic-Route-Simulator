@@ -1,7 +1,17 @@
 #include <iostream>
 using namespace std;
-#include "../include/Location.h"
+#include <string>
+#include "Location.h"
+Location::Location(int id , string Name){
+    ID = id;
+    name = Name;
+    roadHead = nullptr;
+    next = nullptr;
+}
 
-void Location::getName() const {
+string Location::getName() const {
     return name;
+}
+int Location::getID()const{
+    return ID;
 }
