@@ -10,6 +10,10 @@ class Road{
     public:
     Road*next;
     Road(int DesID , double Distance , int Limit ,bool isBidirection);
+    int getDestinsationId();
+    bool getbiDirectional();
+    void setOpen(bool open);
+    void setDistance(double Distance);
 };
 
 #endif
