@@ -19,5 +19,6 @@ class Graph{
     void updateDistance(int sourceID , int destinationID , double newDistance);
     int getRoad() const;
     Location* FindLocation(int id);
+    ~Graph();
 };
 #endif
