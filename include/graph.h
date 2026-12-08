@@ -22,7 +22,7 @@ class Graph{
     void updateSpeedLimit(int sourceId , int destinationID , int Limit);
     void UpdateRoadstatus(int sourceid , int destinationID , bool open);
     void SearchRoad(int sourceID , int destinationID);
-    void Graph::CountRoads();
+    void CountRoads();
     void CountLocations();
     ~Graph();
 };
