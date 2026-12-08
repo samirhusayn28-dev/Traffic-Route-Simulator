@@ -19,6 +19,11 @@ class Graph{
     void updateDistance(int sourceID , int destinationID , double newDistance);
     int getRoad() const;
     Location* FindLocation(int id);
+    void updateSpeedLimit(int sourceId , int destinationID , int Limit);
+    void UpdateRoadstatus(int sourceid , int destinationID , bool open);
+    void SearchRoad(int sourceID , int destinationID);
+    void Graph::CountRoads();
+    void CountLocations();
     ~Graph();
 };
 #endif

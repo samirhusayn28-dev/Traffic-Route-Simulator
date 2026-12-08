@@ -401,7 +401,151 @@ void Road::setLimit(int Limit){
             }
         }
     }
-
+    void Road::setroadStatus(bool isopen){
+        this->isOpen = isopen;
+    }
+    void Graph::UpdateRoadstatus(int sourceID , int destinationID , bool isopen){
+        if (head==nullptr){
+            std::cout << "Report: No Graph exists. No location available"<<std::endl;
+            return;
+        }
+        Location*source = FindLocation(sourceID);
+        Location*destination = FindLocation(destinationID);
+        if (source==nullptr){
+            std::cout << "Report: No source location available"<<std::endl;
+            return;
+        }
+        if (destination==nullptr){
+            std::cout << "Report: No destination location available"<<std::endl;
+            return;
+        }
+        Road*temproad = source->roadHead;
+        while (temproad!=nullptr&&temproad->getDestinsationId()!=destinationID){
+            temproad = temproad->next;
+        }
+        if (temproad==nullptr){
+            std::cout << "Report: No destination road available"<<std::endl;
+            return;
+        }
+        else{
+            temproad->setLimit(isopen);
+        }
+        if (temproad->getbiDirectional()){
+            Road*tempB = destination->roadHead;
+            while (tempB!=nullptr&&tempB->getDestinsationId()!=sourceID){
+                tempB = tempB->next;
+            }
+            if (tempB==nullptr){
+                std::cout << "Warning: No reverse road available"<<std::endl;
+                return;
+            }
+            else{
+                tempB->setLimit(isopen);
+            }
+        }
+    }
+    int Road::getSpeedLimit(){
+        return this->speedLimit;
+    }
+    double Road::getDIstance(){
+        return distance;
+    }
+    void Graph::displayGraph(){
+        if (head==nullptr){
+            std::cout << "Report: No graph exists. No location available"<<std::endl;
+            return;
+        }
+        Location*temp = head;
+        while (temp!=nullptr){
+            std::cout <<"\nLocation ID: "<<temp->getID()<<std::endl;
+            Road*temproad = temp->roadHead;
+            if (temproad==nullptr){
+                std::cout << "Report: No road available"<<std::endl;
+                return;
+            }
+            while (temproad!=nullptr){
+                std::cout << "   -> Destination ID: "<<temproad->getDestinsationId()<<std::endl;
+                std::cout << "   ->Distance: "<<temproad->getDIstance()<<std::endl;
+                std::cout << "    ->Speed limit: "<<temproad->getSpeedLimit()<<std::endl;
+                std::cout << "    ->Road status: "<<(temproad->getroadStatus()? "Open" : "Closed") << std::endl;
+                std::cout << "    ->Road type: "<<(temproad->getroadStatus()? "Two-way" : "One-way")<<std::endl;
+                temproad=temproad->next;
+            }
+            temp = temp->next;
+        }
+    }
+    void Graph::SearchRoad(int sourceID, int destinationID) {
+    // 1. Check whether graph exists
+    if (head == nullptr) {
+        std::cout << "Report: Graph is empty. No location exists" << std::endl;
+        return;
+    }
+    // 2. Find source location
+    Location* source = FindLocation(sourceID);
+    if (source == nullptr) {
+        std::cout << "Report: No source location available" << std::endl;
+        return;
+    }
+    // 3. Find destination location
+    Location* destination = FindLocation(destinationID);
+    if (destination == nullptr) {
+        std::cout << "Report: No destination location available" << std::endl;
+        return;
+    }
+    // 4. Search for direct road in source adjacency list
+    Road* road = source->roadHead;
+    while (road != nullptr && road->getDestinsationId() != destinationID) {
+        road = road->next;
+    }
+    // 5. Check whether road exists
+    if (road == nullptr) {
+        std::cout << "Report: No direct road exists between these locations" << std::endl;
+        return;
+    }
+    // 6. Display road information
+    std::cout << "\n========== ROAD INFORMATION ==========" << std::endl;
+    std::cout << "Source Location: " << source->getName() << std::endl;
+    std::cout << "Destination Location: " << destination->getName() << std::endl;
+    std::cout << "Distance: " << road->getDIstance() << " km" << std::endl;
+    std::cout << "Maximum Allowed Speed: " << road->getSpeedLimit() << " km/h" << std::endl;
+    std::cout << "Road Status: "
+              << (road->getroadStatus() ? "Open for traffic" : "Closed for traffic")
+              << std::endl;
+    std::cout << "Road Type: "
+              << (road->getbiDirectional() ? "Bidirectional" : "One-way")
+              << std::endl;
+    std::cout << "======================================" << std::endl;
+}
+void Graph::CountRoads() {
+    if (head == nullptr) {
+        std::cout << "Report: Graph is empty. No location available" << std::endl;
+        return;
+    }
+    int totalRoads = 0;
+    Location* temp = head;
+    while (temp != nullptr) {
+        Road* temproad = temp->roadHead;
+        while (temproad != nullptr) {
+            totalRoads++;
+            temproad = temproad->next;
+        }
+        temp = temp->next;
+    }
+    std::cout << "Total Road Entries: " << totalRoads << std::endl;
+}
+void Graph::CountLocations() {
+    if (head == nullptr) {
+        std::cout << "Report: Graph is empty. No location available" << std::endl;
+        return;
+    }
+    int count = 0;
+    Location* temp = head;
+    while (temp != nullptr) {
+        count++;
+        temp = temp->next;
+    }
+    std::cout << "Total Locations: " << count << std::endl;
+}
 Graph::~Graph(){
     Location*temp = head;
     while (temp!=nullptr){

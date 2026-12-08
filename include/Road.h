@@ -14,6 +14,11 @@ class Road{
     bool getbiDirectional();
     void setOpen(bool open);
     void setDistance(double Distance);
+    void setLimit(int Limit);
+    void setroadStatus(bool isopen);
+    bool getroadStatus();
+    int getSpeedLimit();
+    double getDIstance();
 };
 
 #endif
