@@ -3,7 +3,8 @@
 //2.UndoManager.push(record)
 //3.Graph.addRoad()
 //4.UndoManager.undo()
-//5.Graph.removeroad()
+//5.Graph.removeroad() through pop
+
 
 #include <iostream>
 #include "UndoManager.h"
