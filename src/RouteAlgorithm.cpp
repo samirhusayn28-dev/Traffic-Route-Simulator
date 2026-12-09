@@ -6,117 +6,96 @@
 RouteAlgorithm::RouteAlgorithm(Graph* g) {
     graph = g;
 }
-
 void RouteAlgorithm::Dijkstra(int sourceID, int destinationID) {
-
     double dist[100];
     int prev[100];
-
+    int path[100];
+    int count = 0;
     // Step 1: Initialize arrays
     for (int i = 0; i < 100; i++) {
         dist[i] = std::numeric_limits<double>::infinity();
         prev[i] = -1;
     }
-
     // Step 2: Initialize source
+    if (sourceID < 0 || sourceID >= 100 || destinationID < 0 || destinationID >=100){
+        std::cout << "Invalid. The ID location is out of boundary"<<std::endl;
+        return;
+    }
+    if (graph->FindLocation(sourceID)== nullptr || graph->FindLocation(destinationID)==nullptr){
+        std::cout << "Location not found"<<std::endl;
+        return;
+    }
     dist[sourceID] = 0;
-
     MinHeap pq;
-
     Node start;
     start.vertex = sourceID;
     start.distance = 0;
-
     pq.insert(start);
-
     // Step 3: Process locations
     while (!pq.IsEmpty()) {
-
         Node current = pq.extractHeap();
-
         // Skip outdated entries
         if (current.distance > dist[current.vertex]) {
             continue;
         }
-
         // Find current location
         Location* currentLocation =
             graph->FindLocation(current.vertex);
-
         if (currentLocation == nullptr) {
             continue;
         }
-
         // Step 4: Traverse neighboring roads
         Road* road = currentLocation->roadHead;
-
         while (road != nullptr) {
-
             // Ignore closed roads
             if (!road->getroadStatus()) {
                 road = road->next;
                 continue;
             }
-
             int neighbor = road->getDestinsationId();
-
+            if (neighbor <0 || neighbor >=100){
+                road = road->next;
+                continue;
+            }
             double newDistance =
                 current.distance + road->getDIstance();
-
             // Step 5: Edge relaxation
-            if (newDistance < dist[neighbor]) {
-
-                dist[neighbor] = newDistance;
-
+            if (newDistance < dist[neighbor]) { //dist[0] was infinity
+                dist[neighbor] = newDistance; // infinity is now updated to new shortest distance
                 // Store previous location
                 prev[neighbor] = current.vertex;
-
                 // Insert improved distance into MinHeap
                 Node next;
                 next.vertex = neighbor;
                 next.distance = newDistance;
-
                 pq.insert(next);
             }
-
             road = road->next;
         }
     }
-
     // Step 6: Check destination
     if (dist[destinationID] ==
         std::numeric_limits<double>::infinity()) {
-
         std::cout << "No route available." << std::endl;
         return;
     }
-
     // Step 7: Display shortest distance
     std::cout << "Shortest distance: "
               << dist[destinationID] << " km" << std::endl;
-
     // Step 8: Reconstruct path
-    int path[100];
-    int count = 0;
-
     int current = destinationID;
-
     while (current != -1 && count < 100) {
         path[count] = current;
         count++;
-
         current = prev[current];
     }
 
     std::cout << "Shortest path: ";
-
     for (int i = count - 1; i >= 0; i--) {
         std::cout << path[i];
-
         if (i > 0) {
             std::cout << " -> ";
         }
     }
-
     std::cout << std::endl;
 }
