@@ -1,6 +1,7 @@
 #include "graph.h"
 #include "road.h"
 #include <iostream>
+
 Graph::Graph(){
     totalLocation = 0;
     head = nullptr;
@@ -102,39 +103,39 @@ void Graph::RemoveLocation(int id , std::string name){
     }
     std::cout << "Location not found"<< std::endl;
 }
-void Graph::addRoad(int sourceID , int destinationID , double distance,
+bool Graph::addRoad(int sourceID , int destinationID , double distance,
     int Limit , bool isbiDirectional){
         if (distance <=0){
             std::cout << "Distance can never be zero or negative"<<std::endl;
-            return;
+            return false;
         }
         if (Limit <=0){
             std::cout << "Speed limit can never be zero or negative"<<std::endl;
-            return;
+            return false;
         }
         if (head == nullptr){
         std::cout << "Graph is empty. No location available"<<std::endl;
-        return;
+        return false;
         }
         Location*source = FindLocation(sourceID);
         Location*destination = FindLocation(destinationID);
         if (source==nullptr){
             std::cout << "Invalid. Source location not found"<<std::endl;
-            return;
+            return false;
         }
         else if (destination==nullptr){
             std::cout << "Invalid. Destination location not found"<<std::endl;
-            return;
+            return false;
         }
         if (source->getID()==destination->getID()){
             std::cout << "Invalid. A location can't connect to itself"<<std::endl;
-            return;
+            return false;
         }
         Road*temp = source->roadHead;
         while (temp!=nullptr){
             if (temp->getDestinsationId()==destinationID){
-                std::cout << "Road already exist"<< std::endl;
-                return;
+                std::cout << "Road already exists"<<std::endl;
+                return false;
             }
             temp = temp->next;
         }
@@ -143,7 +144,7 @@ void Graph::addRoad(int sourceID , int destinationID , double distance,
         while (tempb!=nullptr){
             if (tempb->getDestinsationId()==sourceID){
                 std::cout << "Reverse road already exists. Cannot create duplicate connection." << std::endl;
-                return;
+                return false;
             }
             tempb=tempb->next;
         }        
@@ -173,6 +174,7 @@ void Graph::addRoad(int sourceID , int destinationID , double distance,
                 temp->next = roadB;
             }
         }
+        return true;
     }
     int Road::getDestinsationId(){
         return destinationID;
@@ -310,48 +312,58 @@ void Road::setDistance(double DISTANCE){
     distance = DISTANCE;
     return;
 }
-void Graph::updateDistance(int sourceId , int DestinationID , double newDistance){
-    if (head==nullptr){
-        std::cout << "Graph is empty. No location available"<<std::endl;
+
+void Graph::updateDistance(int sourceId, int DestinationID, double newDistance) {
+    if (head == nullptr) {
+        std::cout << "Graph is empty. No location available" << std::endl;
         return;
     }
-    Location*source = FindLocation(sourceId);
-    Location*destination = FindLocation(DestinationID);
-    if (source==nullptr){
-        std::cout << "Source does not exist"<<std::endl;
+    if (newDistance <= 0) {
+        std::cout << "Invalid. Distance can never be zero or negative" << std::endl;
         return;
     }
-    else if (destination==nullptr){
-        std::cout << "Destination does not exist"<<std::endl;
+    Location* source = FindLocation(sourceId);
+    Location* destination = FindLocation(DestinationID);
+    if (source == nullptr) {
+        std::cout << "Source does not exist" << std::endl;
         return;
     }
-    Road*temp = source->roadHead;
-    while (temp!=nullptr&&temp->getDestinsationId()!=DestinationID){
+    else if (destination == nullptr) {
+        std::cout << "Destination does not exist" << std::endl;
+        return;
+    }
+    // Step 1: Find forward road
+    Road* temp = source->roadHead;
+    while (temp != nullptr &&
+           temp->getDestinsationId() != DestinationID) {
         temp = temp->next;
     }
-    if (temp==nullptr){
-        std::cout << "Report: Road not found"<< std::endl;
+    if (temp == nullptr) {
+        std::cout << "Report: Road not found" << std::endl;
         return;
     }
-    if (newDistance<=0){
-    std::cout << "Invalid. Distance can never be zero or negative"<<std::endl;
-    return;
+    // Step 2: Find reverse road if bidirectional
+    Road* srctemp = nullptr;
+    if (temp->getbiDirectional()) {
+        srctemp = destination->roadHead;
+        while (srctemp != nullptr &&
+               srctemp->getDestinsationId() != sourceId) {
+            srctemp = srctemp->next;
+        }
+        if (srctemp == nullptr) {
+            std::cout << "Warning: Reverse road not found" << std::endl;
+            return;
+        }
     }
+    // Step 3: Update forward road
     temp->setDistance(newDistance);
-    if (temp->getbiDirectional()){
-    Road*srctemp = destination->roadHead;
-    while (srctemp!=nullptr&&srctemp->getDestinsationId()!=sourceId){
-        srctemp = srctemp->next;
-    }
-    if (srctemp==nullptr){
-        std::cout << "Warning:Reverse road not found"<< std::endl;
-        return;
-    }
-    else{
+    // Step 4: Update reverse road
+    if (srctemp != nullptr) {
         srctemp->setDistance(newDistance);
     }
-    }
+    std::cout << "Road distance updated successfully" << std::endl;
 }
+
 void Road::setLimit(int Limit){
     this->speedLimit = Limit;
 }

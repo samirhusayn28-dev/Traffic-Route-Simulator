@@ -1,6 +1,8 @@
 #include <iostream>
 #include <limits>
 #include "RouteAlgorithm.h"
+#include <vector>
+#include "Queue.h"
 #include "Road.h"
 
 RouteAlgorithm::RouteAlgorithm(Graph* g) {
@@ -98,4 +100,68 @@ void RouteAlgorithm::Dijkstra(int sourceID, int destinationID) {
         }
     }
     std::cout << std::endl;
+}
+void RouteAlgorithm::BFS(int sourceID){
+    //create vector array 100 of false 
+    std::vector<bool>vis(100 , false);
+    Queue Q;
+    Location*source = graph->FindLocation(sourceID);
+    if (source == nullptr){
+        std::cout << "Source Location not found"<<std::endl;
+        return;
+    }
+    vis[sourceID] = true;
+    if (sourceID<0 || sourceID>=100){
+        std::cout << "Invalid source location ID"<<std::endl;
+        return;
+    }
+    Q.Enqueue(sourceID);
+    while (!Q.IsEmpty()){
+        int currentID = Q.peek();
+        Q.Dequeue();
+        std::cout<< currentID<<" ";
+        Location*current = graph->FindLocation(currentID);
+        Road*temp = current->roadHead;
+        while (temp!=nullptr){
+            int neighbourID = temp->getDestinsationId();
+            if (temp->getroadStatus()&&!vis[neighbourID]){
+                vis[neighbourID] = true;
+                Q.Enqueue(neighbourID);
+            }
+            temp = temp->next;
+        }
+    }
+    std::cout << std::endl;
+}
+void RouteAlgorithm::DFS(int sourceID){
+    std::vector<bool>vis(100,false);
+    Location*source = graph->FindLocation(sourceID);
+    if (source == nullptr){
+        std::cout << "Source location not found"<<std::endl;
+        return;
+    }
+    if (sourceID < 0 || sourceID >= 100){
+        std::cout << "Invalid source location ID"<<std::endl;
+        return;
+    }
+    vis[sourceID] = true;
+    DFSHelpher(sourceID , vis);
+    std::cout << std::endl;
+}
+void RouteAlgorithm::DFSHelpher(int currentID , std::vector<bool>&vis){
+    std::cout << currentID << " ";
+    Location* current = graph->FindLocation(currentID);
+    if (current == nullptr){
+        return;
+    }
+    Road* road = current->roadHead;
+    while (road != nullptr){
+        int neighbourID = road->getDestinsationId();
+        if (neighbourID >= 0 && neighbourID < 100 &&
+            road->getroadStatus() && !vis[neighbourID]){
+            vis[neighbourID] = true;
+            DFSHelpher(neighbourID, vis);
+        }
+        road = road->next;
+    }
 }

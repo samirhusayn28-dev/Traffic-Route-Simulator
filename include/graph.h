@@ -11,7 +11,7 @@ class Graph{
     void addLocation(int id , std::string&name);
     void displayGraph();
     void RemoveLocation(int id , std::string name);
-    void addRoad(int sourceID , int destinationID , double distance,
+    bool addRoad(int sourceID , int destinationID , double distance,
     int Limit , bool isbiDirectional);
     void RemoveRoad(int sourceID , int DestinationID);
     void OpenRoad(int sourceID , int destinationID);
