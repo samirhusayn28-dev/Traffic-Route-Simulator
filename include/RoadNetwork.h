@@ -13,12 +13,17 @@ class RoadNetwork{
     public:
     RoadNetwork();
     void AddLocation(int id , std::string name);
-    void AddRoad(int sourceID , int destinationID , 
+    void AddRoad(int sourceID , int destinationID ,
     double distance , int Limit , bool isBidirectional);
     void FindshortestRoute(int sourceID , int destinationID);
     void UndoLastOperation();
-    void RemoveLocation(int sourceId);
-    void RemoveRoad(int sourceID , int destinationID);
+    void RemoveLocation(int sourceID);
+    void RemoveRoad(int sourceID, int destinationID);
     void DisplayGraph();
+    bool SearchLocation(int sourceID);
+    void UpdateDistance(int sourceID, int destinationID, double distance);
+    void UpdateSpeedLimit(int sourceID, int destinationID, int limit);
+    void OpenRoad(int sourceID, int destinationID);
+    void CloseRoad(int sourceID, int destinationID);
 };
 #endif

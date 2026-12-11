@@ -1,4 +1,6 @@
 #include "RoadNetwork.h"
+#include "HashTable.h"
+#include "Road.h"
 #include <iostream>
 RoadNetwork::RoadNetwork():routealgo(&graph) , undomanager(&graph){
 }
@@ -49,4 +51,58 @@ void RoadNetwork::UndoLastOperation(){
 }
 void RoadNetwork::DisplayGraph(){
     graph.displayGraph();
+}
+bool RoadNetwork::SearchLocation(int sourceID){
+    if (hash.search(sourceID)){
+        std::cout << "Location found in HashTable"<<std::endl;
+        return true;
+    }
+    std::cout << "Location not found"<<std::endl;
+    return false;
+}
+void RoadNetwork::UpdateDistance(int sourceID, int destinationID, double distance){
+    Location* source = graph.FindLocation(sourceID);
+    if (source == nullptr) {
+        return;
+    }
+    Road* road = source->roadHead;
+    while (road != nullptr && road->getDestinsationId() != destinationID) {
+        road = road->next;
+    }
+    if (road == nullptr) {
+        return;
+    }
+    UndoRecord record{};
+    record.type = UPDATE_DISTANCE;
+    record.sourceID = sourceID;
+    record.destinationID = destinationID;
+    record.oldDistance = road->getDIstance();
+    graph.updateDistance(sourceID, destinationID, distance);
+    undomanager.push(record);
+}
+void RoadNetwork::UpdateSpeedLimit(int sourceID, int destinationID, int limit){
+    Location* source = graph.FindLocation(sourceID);
+    if (source == nullptr) {
+        return;
+    }
+    Road* road = source->roadHead;
+    while (road != nullptr && road->getDestinsationId() != destinationID) {
+        road = road->next;
+    }
+    if (road == nullptr) {
+        return;
+    }
+    UndoRecord record{};
+    record.type = UPDATE_SPEEDLIMIT;
+    record.sourceID = sourceID;
+    record.destinationID = destinationID;
+    record.oldSpeedlimit = road->getSpeedLimit();
+    graph.updateSpeedLimit(sourceID, destinationID, limit);
+    undomanager.push(record);
+}
+void RoadNetwork::OpenRoad(int sourceID, int destinationID){
+    graph.OpenRoad(sourceID, destinationID);
+}
+void RoadNetwork::CloseRoad(int sourceID, int destinationID){
+    graph.closeRoad(sourceID, destinationID);
 }

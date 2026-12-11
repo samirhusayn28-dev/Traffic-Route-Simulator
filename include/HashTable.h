@@ -1,4 +1,4 @@
-#ifndef HASHRABLE_H
+#ifndef HASHTABLE_H
 #define HASHTABLE_H
 struct hash{
     int data;

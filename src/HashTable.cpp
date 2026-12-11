@@ -42,7 +42,7 @@ bool HASHTable::remove(int K){
         return false;
     }
     if (prev == nullptr){
-        temp = temp->next;
+        Table[i] = temp->next;
     }
     else{
         prev->next = temp->next;
