@@ -33,6 +33,7 @@ class UndoManager{
     void pop();
     // reverse the last operation and remove its record
     void Undo();
+    ~UndoManager();
     bool Isempty();
     bool isFull();
 };
