@@ -8,21 +8,21 @@
 RouteAlgorithm::RouteAlgorithm(Graph* g) {
     graph = g;
 }
-void RouteAlgorithm::RunDijkstra(int sourceID, int destinationID , int avoidSourceID , int avoidDestinationID ,bool avoidRoad , bool avoidReverse) {
+double RouteAlgorithm::RunDijkstra(int sourceID, int destinationID , int avoidSourceID , int avoidDestinationID ,bool avoidRoad , bool avoidReverse) {
         if (sourceID < 0 || sourceID >= 100 || destinationID < 0 || destinationID >=100){
         std::cout << "Invalid. The ID location is out of boundary"<<std::endl;
-        return;
+        return -1;
     }
     Location*source = graph->FindLocation(sourceID);
     Location*destination = graph->FindLocation(destinationID);
 
     if (source== nullptr){
         std::cout << "Source Location not found"<<std::endl;
-        return;
+        return -1;
     }
     if (destination==nullptr){
         std::cout << "Destination Location not found"<<std::endl;
-        return;
+        return -1;
     }
     double dist[100];
     int prev[100];
@@ -100,7 +100,7 @@ void RouteAlgorithm::RunDijkstra(int sourceID, int destinationID , int avoidSour
     if (dist[destinationID] ==
         std::numeric_limits<double>::infinity()) {
         std::cout << "No route available." << std::endl;
-        return;
+        return -1;
     }
     // Step 7: Display shortest distance
     std::cout << "Shortest distance: "
@@ -121,6 +121,23 @@ void RouteAlgorithm::RunDijkstra(int sourceID, int destinationID , int avoidSour
         }
     }
     std::cout << std::endl;
+    return dist[destinationID];
+}
+void RouteAlgorithm::RouteDistance(int sourceID , int destinationID){
+    if (sourceID<0||sourceID>=100){
+        std::cout << "Invalid Source Location ID"<<std::endl;
+        return;
+    }
+    if (destinationID<0||destinationID>=100){
+        std::cout << "Invalid destination Location ID"<<std::endl;
+        return;
+    }
+    double distance = RunDijkstra(sourceID,destinationID,-1,-1,false,false);
+    if (distance==-1){
+        return;
+    }
+    std::cout << "Total Distance: "<<distance<<" km"<<std::endl;
+    return;
 }
 void RouteAlgorithm::BFS(int sourceID){
     if (sourceID<0 || sourceID>=100){
