@@ -10,8 +10,11 @@ HASHTable::HASHTable(){
 }
 
 void HASHTable::insert(int K){
-    hash*newNode = new hash;
     int i = index(K);
+    if (search(K)){
+        return;
+    }
+    hash*newNode = new hash;
     newNode->data = K;
     newNode->next = Table[i];
     Table[i] = newNode;

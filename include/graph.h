@@ -25,6 +25,7 @@ class Graph{
     void SearchRoad(int sourceID , int destinationID);
     void CountRoads();
     void CountLocations();
+    void DisplayAllInfo();
     ~Graph();
 };
 #endif

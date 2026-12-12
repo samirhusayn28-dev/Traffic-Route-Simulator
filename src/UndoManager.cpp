@@ -13,6 +13,7 @@
 UndoManager::UndoManager(Graph*g){
     top = nullptr;
     graph = g;
+
 }
 UndoManager::~UndoManager(){
     while (top != nullptr){
@@ -46,6 +47,8 @@ void UndoManager::Undo(){
         return;
     }
     UndoRecord record = top->data;
+    std::cout << "\nUndo Operation"<<std::endl;
+    std::cout<< "Road: "<<record.sourceID<<" -> "<<record.destinationID<<std::endl;
     switch (record.type) {
     case ADD_ROAD: {
         RoadInfo info{};

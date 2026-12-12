@@ -551,6 +551,59 @@ void Graph::CountLocations() {
     }
     std::cout << "Total Locations: " << count << std::endl;
 }
+void Graph::DisplayAllInfo(){
+    int location = 0;
+    int roadEnteries = 0;
+    int oneway = 0;
+    int bidirectional = 0;
+    int openroad = 0;
+    int closedroad = 0;
+    Location*temp = head;
+    while(temp!=nullptr){
+        location++;
+        std::cout<<"Location name: "<<temp->getName()<<" ( ID: "<<temp->getID()<<" )"<<std::endl;
+        Road*roadtemp = temp->roadHead;
+        if (roadtemp==nullptr){
+            std::cout << "No connected road"<<std::endl;
+            return;
+        }
+        while (roadtemp!=nullptr){
+            Location*destination = FindLocation(roadtemp->getDestinsationId());
+            std::cout << "       Road to: ";
+            if (destination!=nullptr){
+                std::cout << destination->getName()<<" (ID: "<<destination->getID()<<" )";
+            }
+            std::cout << "    Distance: "<<roadtemp->getDIstance()<<" km"<<std::endl;
+            std::cout << "    Speed Limit: "<<roadtemp->getSpeedLimit()<<" km/h";
+            std::cout << "    Road Type: "<<(roadtemp->getbiDirectional()?"Two-way road" : "One-way road")<<std::endl;
+            std::cout << "    Status: "<<(roadtemp->getroadStatus()?"Open for traffic" : "Closed for traffic")<<std::endl;
+            roadEnteries++;
+            if (roadtemp->getbiDirectional()){
+                bidirectional++;
+            }
+            else{
+                oneway++;
+            }
+            if (roadtemp->getroadStatus()){
+                openroad++;
+            }
+            else{
+                closedroad++;
+            }
+            roadtemp = roadtemp->next;
+        }
+        temp = temp->next;
+    }
+    std::cout << "==================== Summary ===================="<<std::endl;
+    std::cout << "Total Location: "<<location<<std::endl;
+    std::cout << "Total Road enteries"<<std::endl;
+    std::cout << "One-way Enteries: "<<oneway<<std::endl;
+    std::cout << "Two-way Enteries: "<<bidirectional<<std::endl;
+    std::cout << "Open for traffic road: "<<oneway<<std::endl;
+    std::cout << "Closed for traffic road: "<<closedroad<<std::endl;
+    std::cout << "================================================="<<std::endl;
+
+}
 Graph::~Graph(){
     Location*temp = head;
     while (temp!=nullptr){

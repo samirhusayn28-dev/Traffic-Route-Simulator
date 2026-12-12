@@ -199,6 +199,10 @@ int main() {
             network.OpenRoad(sourceID, destinationID);
             break;
         }
+        case 13: {
+            network.DisplayStatistics();
+            break;
+        }
 
         case 0:
             cout << "Exiting Traffic Route Simulator...\n";

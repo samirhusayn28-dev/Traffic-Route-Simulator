@@ -25,5 +25,6 @@ class RoadNetwork{
     void UpdateSpeedLimit(int sourceID, int destinationID, int limit);
     void OpenRoad(int sourceID, int destinationID);
     void CloseRoad(int sourceID, int destinationID);
+    void DisplayStatistics();
 };
 #endif

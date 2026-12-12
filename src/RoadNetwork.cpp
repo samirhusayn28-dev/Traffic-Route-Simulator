@@ -101,8 +101,45 @@ void RoadNetwork::UpdateSpeedLimit(int sourceID, int destinationID, int limit){
     undomanager.push(record);
 }
 void RoadNetwork::OpenRoad(int sourceID, int destinationID){
-    graph.OpenRoad(sourceID, destinationID);
+    Location*source = graph.FindLocation(sourceID);
+    if (source==nullptr){
+        return;
+    }
+    Road*road = source->roadHead;
+    while (road!=nullptr&&road->getDestinsationId()!=destinationID){
+        road = road->next;
+    }
+    if (road==nullptr){
+        return;
+    }
+    UndoRecord record{};
+    record.type = UPDATE_ROADSTATUS;
+    record.sourceID = sourceID;
+    record.destinationID = destinationID;
+    record.oldstatus = road->getroadStatus();
+    road->setroadStatus(true);
+    undomanager.push(record);
 }
 void RoadNetwork::CloseRoad(int sourceID, int destinationID){
-    graph.closeRoad(sourceID, destinationID);
+    Location*source = graph.FindLocation(sourceID);
+    if (source==nullptr){
+        return;
+    }
+    Road*road = source->roadHead;
+    while (road!=nullptr && road->getDestinsationId()!=destinationID){
+        road = road->next;
+    }
+    if (road == nullptr){
+        return;
+    }
+    UndoRecord record{};
+    record.type = UPDATE_ROADSTATUS;
+    record.sourceID = sourceID;
+    record.destinationID = destinationID;
+    record.oldstatus = road->getroadStatus();
+    road->setroadStatus(false);
+    undomanager.push(record);
+}
+void RoadNetwork::DisplayStatistics(){
+    graph.DisplayAllInfo();
 }
