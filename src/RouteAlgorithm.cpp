@@ -8,7 +8,22 @@
 RouteAlgorithm::RouteAlgorithm(Graph* g) {
     graph = g;
 }
-void RouteAlgorithm::Dijkstra(int sourceID, int destinationID) {
+void RouteAlgorithm::RunDijkstra(int sourceID, int destinationID , int avoidSourceID , int avoidDestinationID ,bool avoidRoad , bool avoidReverse) {
+        if (sourceID < 0 || sourceID >= 100 || destinationID < 0 || destinationID >=100){
+        std::cout << "Invalid. The ID location is out of boundary"<<std::endl;
+        return;
+    }
+    Location*source = graph->FindLocation(sourceID);
+    Location*destination = graph->FindLocation(destinationID);
+
+    if (source== nullptr){
+        std::cout << "Source Location not found"<<std::endl;
+        return;
+    }
+    if (destination==nullptr){
+        std::cout << "Destination Location not found"<<std::endl;
+        return;
+    }
     double dist[100];
     int prev[100];
     int path[100];
@@ -18,15 +33,7 @@ void RouteAlgorithm::Dijkstra(int sourceID, int destinationID) {
         dist[i] = std::numeric_limits<double>::infinity();
         prev[i] = -1;
     }
-    // Step 2: Initialize source
-    if (sourceID < 0 || sourceID >= 100 || destinationID < 0 || destinationID >=100){
-        std::cout << "Invalid. The ID location is out of boundary"<<std::endl;
-        return;
-    }
-    if (graph->FindLocation(sourceID)== nullptr || graph->FindLocation(destinationID)==nullptr){
-        std::cout << "Location not found"<<std::endl;
-        return;
-    }
+
     dist[sourceID] = 0;
     MinHeap pq;
     Node start;
@@ -56,6 +63,20 @@ void RouteAlgorithm::Dijkstra(int sourceID, int destinationID) {
             }
             int neighbor = road->getDestinsationId();
             if (neighbor <0 || neighbor >=100){
+                road = road->next;
+                continue;
+            }
+            if (graph->FindLocation(neighbor)==nullptr){
+                road=road->next;
+                continue;
+            }
+            // Skip selected road
+            if (avoidRoad &&current.vertex == avoidSourceID && neighbor == avoidDestinationID) {
+                road = road->next;
+                    continue;
+                }
+            // Skip reverse direction if bidirectional
+            if (avoidRoad && avoidReverse && current.vertex == avoidDestinationID && neighbor == avoidSourceID) {
                 road = road->next;
                 continue;
             }
@@ -102,19 +123,20 @@ void RouteAlgorithm::Dijkstra(int sourceID, int destinationID) {
     std::cout << std::endl;
 }
 void RouteAlgorithm::BFS(int sourceID){
-    //create vector array 100 of false 
-    std::vector<bool>vis(100 , false);
-    Queue Q;
+    if (sourceID<0 || sourceID>=100){
+        std::cout << "Invalid Source ID. Enter the 0-99"<<std::endl;
+        return;
+    }
     Location*source = graph->FindLocation(sourceID);
     if (source == nullptr){
         std::cout << "Source Location not found"<<std::endl;
         return;
     }
+    //create vector array 100 of false 
+    std::vector<bool>vis(100 , false);
+    Queue Q;
+
     vis[sourceID] = true;
-    if (sourceID<0 || sourceID>=100){
-        std::cout << "Invalid source location ID"<<std::endl;
-        return;
-    }
     Q.Enqueue(sourceID);
     while (!Q.IsEmpty()){
         int currentID = Q.peek();
@@ -124,7 +146,7 @@ void RouteAlgorithm::BFS(int sourceID){
         Road*temp = current->roadHead;
         while (temp!=nullptr){
             int neighbourID = temp->getDestinsationId();
-            if (temp->getroadStatus()&&!vis[neighbourID]){
+            if (neighbourID>=0&&neighbourID<100 && temp->getroadStatus()&&!vis[neighbourID]&&graph->FindLocation(neighbourID)!=nullptr){
                 vis[neighbourID] = true;
                 Q.Enqueue(neighbourID);
             }
@@ -134,14 +156,14 @@ void RouteAlgorithm::BFS(int sourceID){
     std::cout << std::endl;
 }
 void RouteAlgorithm::DFS(int sourceID){
+        if (sourceID < 0 || sourceID >= 100){
+        std::cout << "Invalid source location ID"<<std::endl;
+        return;
+    }
     std::vector<bool>vis(100,false);
     Location*source = graph->FindLocation(sourceID);
     if (source == nullptr){
         std::cout << "Source location not found"<<std::endl;
-        return;
-    }
-    if (sourceID < 0 || sourceID >= 100){
-        std::cout << "Invalid source location ID"<<std::endl;
         return;
     }
     vis[sourceID] = true;
@@ -158,11 +180,51 @@ void RouteAlgorithm::DFSHelpher(int currentID , std::vector<bool>&vis){
     while (road != nullptr){
         int neighbourID = road->getDestinsationId();
         if (neighbourID >= 0 && neighbourID < 100 &&
-            road->getroadStatus() && !vis[neighbourID]){
+            road->getroadStatus() && !vis[neighbourID]&&graph->FindLocation(neighbourID)!=nullptr){
             vis[neighbourID] = true;
             DFSHelpher(neighbourID, vis);
         }
         road = road->next;
     }
     
+}
+void RouteAlgorithm::Dijkstra(int sourceID , int destinationID){
+    RunDijkstra(sourceID , destinationID,-1,-1,false,false);
+}
+void RouteAlgorithm::AlternativeRoute(int sourceID , int DestinationID , int avoidsourceID , int avoidDestinationID){
+    if (sourceID<0||sourceID>=100||DestinationID <0||DestinationID>=100||avoidsourceID<0||avoidsourceID>=100 || avoidDestinationID<0||
+        avoidDestinationID>=100){
+        std::cout<< "Invalid Location ID"<<std::endl;
+        return;
+    }
+    Location*source=graph->FindLocation(sourceID);
+    Location*destination=graph->FindLocation(DestinationID);
+    if (source==nullptr){
+        std::cout << "Source location not found"<<std::endl;
+        return;
+    }
+    if (destination==nullptr){
+        std::cout << "Destination location not found"<<std::endl;
+        return;
+    }
+    Location*avoidsource = graph->FindLocation(avoidsourceID);
+    Location*avoiddest = graph->FindLocation(avoidDestinationID);
+    if (avoidsource==nullptr||avoiddest==nullptr){
+        std::cout << "Avoided road location not found"<<std::endl;
+        return;
+    }
+    Road*avoidedROad = avoidsource->roadHead;
+    while (avoidedROad!=nullptr){
+        if (avoidedROad->getDestinsationId()==avoidDestinationID){
+            break;
+        }
+        avoidedROad=avoidedROad->next;
+    }
+    if (avoidedROad==nullptr){
+        std::cout << "The selected road does not exist"<<std::endl;
+        return;
+    }
+    bool isreverse = avoidedROad->getbiDirectional();
+    std::cout << "Finding alternative route...."<<std::endl;
+    RunDijkstra(sourceID , DestinationID , avoidsourceID , avoidDestinationID , true , isreverse);
 }

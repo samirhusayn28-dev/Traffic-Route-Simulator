@@ -6,11 +6,14 @@
 class RouteAlgorithm{
     private:
     Graph*graph;
+    void RunDijkstra(int sourceID, int destinationID , int avoidSourceID , int avoidDestinationID ,
+         bool avoidRoad , bool avoidReverse);
     public:
     RouteAlgorithm(Graph*g);
-    void Dijkstra(int sourceID , int destinationID);
+    void Dijkstra(int sourceID, int destinationID);
     void BFS(int sourceID);
     void DFS(int sourceID);
     void DFSHelpher(int currentID , std::vector<bool>&vis);
+    void AlternativeRoute(int sourceID , int DestinationID , int avoidSourceID , int avoidDestinationID);
 };
 #endif

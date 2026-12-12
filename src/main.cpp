@@ -89,6 +89,7 @@ int main() {
         cout << "10. Update Speed Limit\n";
         cout << "11. Close Road\n";
         cout << "12. Open Road\n";
+        cout << "13. Display all Information\n";
         cout << "0. Exit\n";
 
         choice = getValidInt("\nEnter your choice: ");
